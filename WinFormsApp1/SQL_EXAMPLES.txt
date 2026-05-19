@@ -1,0 +1,246 @@
+/*
+ * SQL ПРИМЕРЫ ДЛЯ ДРУГИХ ФОРМ
+ * 
+ * Этот файл содержит примеры SQL запросов для использования в остальных формах
+ * Копируйте и адаптируйте эти примеры под свои нужды
+ */
+
+// ========================================
+// ПРИМЕР 1: Form8.cs (UserProfileForm)
+// ========================================
+/*
+using (var connection = new SqlConnection(AppConfig.ConnectionString))
+{
+    connection.Open();
+    var command = new SqlCommand(
+        "SELECT FirstName, LastName, Email, Phone FROM Users WHERE UserID = @UserID",
+        connection
+    );
+    command.Parameters.AddWithValue("@UserID", SessionManager.UserId);
+    using (var reader = command.ExecuteReader())
+    {
+        if (reader.Read())
+        {
+            txtFirstName.Text = reader["FirstName"]?.ToString() ?? "";
+            txtLastName.Text = reader["LastName"]?.ToString() ?? "";
+            txtEmail.Text = reader["Email"]?.ToString() ?? "";
+            txtPhone.Text = reader["Phone"]?.ToString() ?? "";
+        }
+    }
+}
+*/
+
+// ========================================
+// ПРИМЕР 2: Form9.cs (MyBookingsForm)
+// ========================================
+/*
+using (var connection = new SqlConnection(AppConfig.ConnectionString))
+{
+    connection.Open();
+    var command = new SqlCommand(
+        @"SELECT b.BookingID, t.TourName, b.BookingDate, b.Status, b.TotalPrice
+          FROM Bookings b
+          JOIN Tours t ON b.TourID = t.TourID
+          WHERE b.UserID = @UserID AND b.IsDeleted = 0
+          ORDER BY b.BookingDate DESC",
+        connection
+    );
+    command.Parameters.AddWithValue("@UserID", SessionManager.UserId);
+    using (var reader = command.ExecuteReader())
+    {
+        while (reader.Read())
+        {
+            // Добавить в DataGridView
+        }
+    }
+}
+*/
+
+// ========================================
+// ПРИМЕР 3: Form10.cs (FavoritesForm)
+// ========================================
+/*
+using (var connection = new SqlConnection(AppConfig.ConnectionString))
+{
+    connection.Open();
+    var command = new SqlCommand(
+        @"SELECT t.TourID, t.TourName, t.Country, t.City, t.Price
+          FROM Favorites f
+          JOIN Tours t ON f.TourID = t.TourID
+          WHERE f.UserID = @UserID",
+        connection
+    );
+    command.Parameters.AddWithValue("@UserID", SessionManager.UserId);
+    // Выполнить и отобразить результаты
+}
+*/
+
+// ========================================
+// ПРИМЕР 4: Form12.cs (HotToursForm)
+// ========================================
+/*
+using (var connection = new SqlConnection(AppConfig.ConnectionString))
+{
+    connection.Open();
+    var command = new SqlCommand(
+        "SELECT * FROM Tours WHERE IsHot = 1 AND IsDeleted = 0 ORDER BY Price DESC",
+        connection
+    );
+    using (var reader = command.ExecuteReader())
+    {
+        while (reader.Read())
+        {
+            // Отобразить горящие туры
+        }
+    }
+}
+*/
+
+// ========================================
+// ПРИМЕР 5: Form15.cs (AllClientsForm) - ONLY FOR ADMIN
+// ========================================
+/*
+if (!SessionManager.IsAdmin)
+{
+    MessageBox.Show("Только администраторы могут просматривать всех клиентов", "Ошибка");
+    return;
+}
+
+using (var connection = new SqlConnection(AppConfig.ConnectionString))
+{
+    connection.Open();
+    var command = new SqlCommand(
+        "SELECT ClientID, FirstName, LastName, Email, Phone FROM Clients WHERE IsDeleted = 0",
+        connection
+    );
+    using (var reader = command.ExecuteReader())
+    {
+        while (reader.Read())
+        {
+            // Добавить в DataGridView
+        }
+    }
+}
+*/
+
+// ========================================
+// ПРИМЕР 6: Form16.cs (AllBookingsForm) - ONLY FOR ADMIN
+// ========================================
+/*
+if (!SessionManager.IsAdmin)
+{
+    MessageBox.Show("Только администраторы могут просматривать все заявки", "Ошибка");
+    return;
+}
+
+using (var connection = new SqlConnection(AppConfig.ConnectionString))
+{
+    connection.Open();
+    var command = new SqlCommand(
+        @"SELECT b.BookingID, u.Username, t.TourName, b.BookingDate, b.Status, b.TotalPrice
+          FROM Bookings b
+          JOIN Users u ON b.UserID = u.UserID
+          JOIN Tours t ON b.TourID = t.TourID
+          WHERE b.IsDeleted = 0
+          ORDER BY b.BookingDate DESC",
+        connection
+    );
+    using (var reader = command.ExecuteReader())
+    {
+        while (reader.Read())
+        {
+            // Добавить в DataGridView
+        }
+    }
+}
+*/
+
+// ========================================
+// ПРИМЕР 7: Добавление отзыва (Form11.cs)
+// ========================================
+/*
+using (var connection = new SqlConnection(AppConfig.ConnectionString))
+{
+    connection.Open();
+    var command = new SqlCommand(
+        "INSERT INTO Reviews (TourID, UserID, Rating, Comment) VALUES (@TourID, @UserID, @Rating, @Comment)",
+        connection
+    );
+    command.Parameters.AddWithValue("@TourID", tourId);
+    command.Parameters.AddWithValue("@UserID", SessionManager.UserId);
+    command.Parameters.AddWithValue("@Rating", numRating.Value);
+    command.Parameters.AddWithValue("@Comment", txtComment.Text);
+    command.ExecuteNonQuery();
+}
+*/
+
+// ========================================
+// ПРИМЕР 8: Добавить в избранное
+// ========================================
+/*
+using (var connection = new SqlConnection(AppConfig.ConnectionString))
+{
+    connection.Open();
+    var command = new SqlCommand(
+        "INSERT INTO Favorites (UserID, TourID) VALUES (@UserID, @TourID)",
+        connection
+    );
+    command.Parameters.AddWithValue("@UserID", SessionManager.UserId);
+    command.Parameters.AddWithValue("@TourID", selectedTourId);
+    command.ExecuteNonQuery();
+}
+*/
+
+// ========================================
+// ПРИМЕР 9: Обновить профиль пользователя
+// ========================================
+/*
+using (var connection = new SqlConnection(AppConfig.ConnectionString))
+{
+    connection.Open();
+    var command = new SqlCommand(
+        @"UPDATE Users 
+          SET FirstName = @FirstName, LastName = @LastName, 
+              Phone = @Phone, Email = @Email
+          WHERE UserID = @UserID",
+        connection
+    );
+    command.Parameters.AddWithValue("@FirstName", txtFirstName.Text);
+    command.Parameters.AddWithValue("@LastName", txtLastName.Text);
+    command.Parameters.AddWithValue("@Phone", txtPhone.Text);
+    command.Parameters.AddWithValue("@Email", txtEmail.Text);
+    command.Parameters.AddWithValue("@UserID", SessionManager.UserId);
+    command.ExecuteNonQuery();
+}
+*/
+
+// ========================================
+// ВАЖНЫЕ ЗАМЕЧАНИЯ
+// ========================================
+/*
+1. ВСЕГДА используйте параметризованные запросы (@Parameter)
+   ❌ НЕПРАВИЛЬНО: "SELECT * FROM Users WHERE Username = '" + username + "'"
+   ✅ ПРАВИЛЬНО: "SELECT * FROM Users WHERE Username = @Username"
+   
+2. ВСЕГДА проверяйте авторизацию перед доступом к данным
+   if (!SessionManager.IsAuthenticated) return;
+   
+3. ВСЕГДА проверяйте роль для функций, доступных только админам
+   if (!SessionManager.IsAdmin) { MessageBox.Show("Только для админов"); return; }
+   
+4. ВСЕГДА используйте using для работы с подключением и командой
+   using (var connection = new SqlConnection(AppConfig.ConnectionString)) { ... }
+   
+5. ВСЕГДА обрабатывайте исключения с try-catch
+   try { ... } catch (Exception ex) { MessageBox.Show(ex.Message); }
+
+6. Используйте AppConfig.TestConnection() для проверки подключения:
+   if (AppConfig.TestConnection())
+   {
+       // Подключение успешно
+   }
+   else
+   {
+       MessageBox.Show("Не удалось подключиться к БД", "Ошибка");
+   }
+*/
